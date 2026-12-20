@@ -20,20 +20,20 @@ The [managed import and export service](https://firebase.google.com/docs/firesto
 
 Use Node.js 22 or later. Prefer a current patch release of 22, 24, or 26. A transitive dependency requires at least 22.12 on the Node 22 line for strict engine checks.
 
-From your project directory, install the tagged release as a development dependency. You'll need npm and Git to build the CLI from source.
-
-```sh
-npm i -D github:Arshad111-sys/sparkback#v1.0.0
-npx sparkback --version
-```
-
-Once SparkBack is published to npm, you can also run it on demand or install it by package name.
+Run [SparkBack from npm](https://www.npmjs.com/package/sparkback) on demand.
 
 ```sh
 npx sparkback --help
-npm install --global sparkback
-sparkback --version
 ```
+
+To keep the CLI in your project, install it as a development dependency.
+
+```sh
+npm install --save-dev sparkback
+npx sparkback --version
+```
+
+For a global installation, run `npm install --global sparkback` and check `sparkback --version`.
 
 From a source checkout, use the compiled entry point in place of `sparkback`.
 
