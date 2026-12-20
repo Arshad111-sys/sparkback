@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="solid" data-ground="sage">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      document.documentElement.classList.add('m-enter');
+      setTimeout(() => document.documentElement.classList.add('m-enter-done'), 700);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <title>SparkBack — Local Firestore backups for Firebase Spark</title>
+    <meta
+      name="description"
+      content="Back up Firestore to local JSON, compare documents and preview restores with an open-source Node.js CLI for Firebase Spark."
+    />
+    <meta name="theme-color" content="#0f1f10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SparkBack — Local Firestore backups" />
+    <meta
+      property="og:description"
+      content="Save nested collections as JSON, compare snapshots, and preview a restore from the terminal."
+    />
+    <meta property="og:image" content="https://arshad111-sys.github.io/sparkback/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://arshad111-sys.github.io/sparkback/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1f10'/%3E%3Cpath d='M16 1 Q18 14 31 16 Q18 18 16 31 Q14 18 1 16 Q14 14 16 1Z' fill='%23c6f19d'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --p-bg: #0f1f10;
+        --p-surface: #162a17;
+        --p-ink: #ffffff;
+        --p-muted: #9aa39a;
+        --p-accent: #c6f19d;
+        --p-accent-ink: #0f1f10;
+        --p-action: #c6f19d;
+        --p-action-ink: #0f1f10;
+        --p-inv-bg: #ffffff;
+        --p-inv-surface: #ecedec;
+        --p-inv-ink: #0f1f10;
+        --p-inv-muted: #606c60;
+        --p-inv-accent: #0f1f10;
+        --p-inv-accent-ink: #ffffff;
+        --p-inv-action: #0f1f10;
+        --p-inv-action-ink: #ffffff;
+        --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+        --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        --display-weight: 500;
+        --display-tracking: -0.025em;
+        --display-tracking-xl: -0.035em;
+        --ly-scale: 0.98;
+        --line: #ffffff27;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--p-bg);
+        color: var(--p-ink);
+        font: 400 16px/1.55 var(--font-text);
+      }
+      .wrap {
+        width: min(1220px, 88%);
+        margin-inline: auto;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+        text-underline-offset: 5px;
+      }
+      a:hover {
+        color: var(--p-accent);
+        text-decoration: underline;
+      }
+      button {
+        border: 0;
+        color: inherit;
+        font: inherit;
+        background: transparent;
+        cursor: pointer;
+      }
+      a,
+      button {
+        transition:
+          background-color 0.18s,
+          color 0.18s,
+          transform 0.18s;
+      }
+      :focus-visible {
+        outline: 3px solid var(--p-accent);
+        outline-offset: 4px;
+      }
+      .skip-link {
+        position: absolute;
+        left: max(6%, (100% - 1220px) / 2);
+        top: -5rem;
+        background: var(--p-accent);
+        color: var(--p-bg);
+        padding: 0.75rem;
+        z-index: 5;
+      }
+      .skip-link:focus {
+        top: 1rem;
+      }
+      .nav {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 2;
+      }
+      .nav__bar,
+      nav,
+      .resources,
+      .links,
+      .brand,
+      .install,
+      .topbar,
+      .tabs {
+        display: flex;
+        align-items: center;
+      }
+      .nav__bar,
+      .resources,
+      .topbar {
+        justify-content: space-between;
+      }
+      .nav__bar {
+        min-height: 100px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        min-height: 44px;
+        font: 600 24px/1 var(--font-display);
+        letter-spacing: -0.055em;
+        gap: 10px;
+      }
+      .brand svg {
+        width: 38px;
+        height: 38px;
+        color: var(--p-accent);
+      }
+      nav,
+      .links {
+        gap: clamp(18px, 2.65vw, 40px);
+      }
+      nav a,
+      .resources a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        gap: 7px;
+        font-weight: 500;
+      }
+      nav a svg {
+        width: 16px;
+        transition: transform 0.2s;
+      }
+      nav a:hover svg {
+        transform: translate(2px, -2px);
+      }
+      .hero > .wrap {
+        min-height: 100svh;
+        padding-top: 100px;
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+      .hero__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 24px;
+        align-items: start;
+        align-self: center;
+        padding-block: clamp(36px, 6vh, 84px);
+      }
+      .intro {
+        padding-right: 4%;
+        min-width: 0;
+      }
+      h1,
+      p,
+      pre {
+        margin: 0;
+      }
+      h1 {
+        font: var(--display-weight) clamp(54px, 5.82vw, 88px)/1.025 var(--font-display);
+        letter-spacing: -0.046em;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--p-accent);
+      }
+      .lead {
+        font-size: clamp(17px, 1.47vw, 21px);
+        max-width: 45ch;
+        color: #d2ddcf;
+        margin: 26px 0 36px;
+        text-wrap: pretty;
+      }
+      .install {
+        border: 1px solid #778c70;
+        border-radius: 7px;
+        max-width: 100%;
+        width: max-content;
+        text-align: left;
+        overflow: visible;
+        background: #fff1;
+        gap: 13px;
+        justify-content: space-between;
+        padding: 4px 4px 4px 16px;
+      }
+      code,
+      pre,
+      .meta,
+      .terminal {
+        font-family: var(--font-mono);
+      }
+      .install code {
+        font-size: clamp(12px, 1vw, 14px);
+        overflow-wrap: anywhere;
+        line-height: 1.65;
+        user-select: all;
+      }
+      .copy {
+        flex: none;
+        display: grid;
+        place-items: center;
+        position: relative;
+        width: 46px;
+        height: 46px;
+        border-radius: 4px;
+        background: var(--p-accent);
+        color: var(--p-accent-ink);
+      }
+      .install:hover .copy {
+        background: #e0ffc5;
+        transform: translateY(-2px);
+      }
+      .install:active .copy {
+        transform: translateY(1px);
+      }
+      .copy svg {
+        width: 21px;
+        height: 21px;
+      }
+      .copy-status {
+        position: absolute;
+        bottom: calc(100% + 9px);
+        right: -4px;
+        border-radius: 4px;
+        font-size: 13px;
+        background: white;
+        color: #112512;
+        white-space: nowrap;
+      }
+      .copy-status:not(:empty) {
+        padding: 5px 10px;
+      }
+      .meta {
+        color: #b4c3b1;
+        font-size: 13px;
+        margin-top: 15px;
+      }
+      .stage {
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        padding-block: 0;
+      }
+      .stage::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: -18% -5%;
+        background: radial-gradient(circle, #c6f19d70 1px, transparent 1.2px) center/13px 13px;
+        mask-image: radial-gradient(ellipse, #000 38%, transparent 71%);
+      }
+      .terminal {
+        background: #09140d;
+        border: 1px solid #5c7258;
+        border-radius: 12px;
+        box-shadow: 0 28px 70px #020a0480;
+        overflow: hidden;
+        font-size: clamp(13px, 1.12vw, 16px);
+      }
+      .topbar {
+        padding: 0 24px;
+        height: 55px;
+        background: #192b1b;
+        border-bottom: 1px solid var(--line);
+        color: #c5d1c2;
+        font-size: 13px;
+      }
+      .ui-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .ui-dots i {
+        display: block;
+        width: 9px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #6d806a;
+      }
+      .tabs {
+        gap: 13px;
+        margin-inline: clamp(14px, 2vw, 30px);
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        position: relative;
+        min-height: 56px;
+        flex: auto;
+        padding: 4px 2px;
+        color: #a8b7aa;
+      }
+      .tabs button:hover {
+        color: white;
+        background: #ffffff08;
+      }
+      .tabs [aria-selected='true'] {
+        color: var(--p-accent);
+      }
+      .tabs [aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: currentColor;
+      }
+      .shell {
+        padding: clamp(20px, 2.4vw, 35px) clamp(18px, 2vw, 30px);
+        line-height: 1.8;
+        min-height: 21em;
+      }
+      .shell:focus-visible {
+        outline-offset: -4px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: inherit;
+      }
+      .add,
+      .prompt {
+        color: var(--p-accent);
+      }
+      .remove {
+        color: #ff9a87;
+      }
+      .edit {
+        color: #ffcf7e;
+      }
+      .cursor {
+        display: inline-block;
+        width: 0.6em;
+        height: 1.14em;
+        vertical-align: -0.17em;
+        background: var(--p-accent);
+        margin-left: 0.5em;
+      }
+      .resources {
+        min-height: 96px;
+        border-top: 1px solid var(--line);
+        color: #bccab9;
+        font-size: 15px;
+      }
+      .resources a {
+        color: #dfebdc;
+      }
+      @media (max-width: 1050px) and (min-width: 901px) {
+        .install {
+          padding-left: 10px;
+          gap: 6px;
+        }
+      }
+      @media (max-width: 900px) {
+        .wrap {
+          width: min(620px, 88%);
+        }
+        .nav__bar {
+          min-height: 80px;
+        }
+        .hero > .wrap {
+          padding-top: 80px;
+        }
+        .intro {
+          padding-right: 0;
+        }
+        .hero__grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 38px;
+          padding-block: 52px;
+        }
+        h1 {
+          font-size: clamp(42px, 10.7vw, 72px);
+        }
+        .lead {
+          margin: 20px 0 24px;
+          font-size: 18px;
+        }
+        .stage {
+          padding: 0;
+        }
+        .terminal {
+          font-size: clamp(12px, 2.65vw, 15px);
+        }
+        .shell {
+          min-height: 21em;
+        }
+        .install {
+          max-width: 100%;
+          width: max-content;
+        }
+        .install code {
+          font-size: 14px;
+        }
+      }
+      @media (min-width: 541px) and (max-width: 900px) and (max-height: 1080px) {
+        .hero__grid {
+          padding-block: 26px;
+          gap: 26px;
+        }
+        h1 {
+          font-size: clamp(46px, 8vw, 64px);
+        }
+        .resources {
+          min-height: 64px;
+        }
+        .terminal {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 540px) {
+        .brand {
+          font-size: 20px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 30px;
+          height: 30px;
+        }
+        nav,
+        .links {
+          gap: 14px;
+        }
+        .nav__bar {
+          min-height: 66px;
+        }
+        .hero > .wrap {
+          padding-top: 66px;
+        }
+        nav,
+        .resources {
+          font-size: 14px;
+        }
+        h1 {
+          font-size: clamp(37px, 11.5vw, 58px);
+        }
+        .hero__grid {
+          padding-block: 16px;
+          gap: 24px;
+        }
+        .lead {
+          font-size: 16px;
+          line-height: 1.48;
+          margin: 14px 0 16px;
+        }
+        .install code {
+          font-size: 12px;
+        }
+        .meta {
+          margin-top: 9px;
+          font-size: 12px;
+        }
+        .install {
+          padding-left: 11px;
+          gap: 7px;
+        }
+        .topbar {
+          padding: 0 17px;
+          height: 43px;
+          font-size: 12px;
+        }
+        .tabs {
+          gap: 8px;
+        }
+        .tabs button {
+          min-height: 48px;
+        }
+        .shell {
+          padding: 19px 15px;
+          min-height: 20em;
+          line-height: 1.64;
+        }
+        .resources {
+          padding: 8px 0;
+          min-height: 62px;
+          font-size: 13px;
+          flex-wrap: wrap;
+          gap: 0 12px;
+        }
+      }
+      @media (max-width: 370px) {
+        nav {
+          gap: 9px;
+        }
+        nav a svg {
+          display: none;
+        }
+        .tabs,
+        .shell {
+          font-size: 11px;
+        }
+        .tabs {
+          margin-inline: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .m-enter [data-enter] .intro,
+        .m-enter [data-enter] .stage,
+        .shell:not([hidden]) {
+          animation: arrive 0.45s ease-out both;
+        }
+        .stage {
+          animation-delay: 0.08s;
+        }
+        .shell:not([hidden]) {
+          animation-duration: 0.18s;
+        }
+        @keyframes arrive {
+          from {
+            opacity: 0;
+            transform: translateY(7px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Single-screen CLI preview. The three commands share one terminal so output can be compared in place. -->
+    <header class="nav">
+      <a href="#main" class="skip-link">Skip to content</a>
+      <div class="wrap nav__bar">
+        <a href="./" class="brand nav__logo" aria-label="SparkBack home">
+          <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+            <circle
+              cx="20"
+              cy="20"
+              r="17.5"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-dasharray="84 26"
+              transform="rotate(8 20 20)"
+            />
+            <path
+              d="M20 5 Q21 18 35 20 Q21 22 20 35 Q19 22 5 20 Q19 18 20 5Z"
+              fill="currentColor"
+            /></svg
+          >SparkBack</a
+        >
+        <nav aria-label="Project">
+          <a href="https://github.com/Arshad111-sys/sparkback#quick-start">Docs</a>
+          <a href="https://github.com/Arshad111-sys/sparkback"
+            >GitHub
+            <svg
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M3 15 15 3M4 3h11v11" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero hero--split" data-enter aria-labelledby="headline">
+        <div class="wrap">
+          <div class="hero-text hero__grid">
+            <div class="intro">
+              <h1 id="headline">Local backups <br />for <em>Firestore.</em></h1>
+              <p class="lead">
+                Save nested collections as JSON, compare snapshots and preview restores on the free
+                Firebase Spark plan.
+              </p>
+              <button
+                class="install btn"
+                id="copy"
+                type="button"
+                aria-label="Copy install command"
+                title="Copy install command"
+              >
+                <code id="command"
+                  >npm i -D <wbr />github:Arshad111-sys/<wbr />sparkback#v1.0.0</code
+                >
+                <span class="copy">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="8" y="8" width="12" height="13" rx="2" />
+                    <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+                  </svg>
+                  <span class="copy-status" role="status" aria-live="polite"></span
+                ></span>
+              </button>
+              <p class="meta">Install from GitHub · Node.js 22+</p>
+            </div>
+            <div class="stage" data-visual>
+              <div
+                class="terminal app-frame ui ui-term"
+                data-ui="terminal-run"
+                aria-label="Command examples"
+                role="group"
+              >
+                <div class="topbar">
+                  <span>~/demo-sparkback</span
+                  ><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+                <div role="tablist" class="tabs" aria-label="Preview a command">
+                  <button
+                    type="button"
+                    id="backup"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="out-backup"
+                    tabindex="-1"
+                  >
+                    Backup
+                  </button>
+                  <button
+                    type="button"
+                    id="diff"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="out-diff"
+                  >
+                    Diff
+                  </button>
+                  <button
+                    type="button"
+                    id="restore"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="out-restore"
+                    tabindex="-1"
+                  >
+                    Restore
+                  </button>
+                </div>
+                <div
+                  class="shell"
+                  id="out-backup"
+                  role="tabpanel"
+                  aria-labelledby="backup"
+                  tabindex="0"
+                  hidden
+                >
+                  <pre><span class="prompt">$</span> npx sparkback backup -o before --emulator
+
+Backup complete
+  Project      demo-sparkback
+  Target       127.0.0.1:8787
+  Collections  4
+  Documents    4
+  Elapsed      0.50 s
+  Directory    ~/demo-sparkback/before</pre>
+                </div>
+                <div
+                  class="shell"
+                  id="out-diff"
+                  role="tabpanel"
+                  aria-labelledby="diff"
+                  tabindex="0"
+                >
+                  <pre><span class="prompt">$</span> npx sparkback diff before after
+
+users
+  <span class="add">+ users/lin</span>
+  <span class="remove">- users/mira</span>
+users/ada/posts
+  <span class="edit">~ users/ada/posts/welcome</span>
+
+<span class="add">+ 1 added</span>   <span class="remove">- 1 removed</span>   <span class="edit">~ 1 modified</span>
+<span class="prompt">$</span><span class="cursor" aria-hidden="true"></span></pre>
+                </div>
+                <div
+                  class="shell"
+                  id="out-restore"
+                  role="tabpanel"
+                  aria-labelledby="restore"
+                  tabindex="0"
+                  hidden
+                >
+                  <pre><span class="prompt">$</span> npx sparkback restore before --dry-run
+
+Dry run • no Firestore connection or writes
+  Source       demo-sparkback
+  Mode         Overwrite matching documents
+  Collections  4
+  Documents    4
+
+<span class="prompt">$</span><span class="cursor" aria-hidden="true"></span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="resources" role="contentinfo">
+            <p>Read and write quotas apply.</p>
+            <div class="links">
+              <a href="https://github.com/Arshad111-sys/sparkback/blob/main/LICENSE">MIT</a>
+              <a href="https://github.com/Arshad111-sys/sparkback/blob/main/CONTRIBUTING.md"
+                >Contribute</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      function activate(tab) {
+        for (const item of tabs) {
+          const active = item === tab;
+          item.setAttribute('aria-selected', String(active));
+          item.tabIndex = active ? 0 : -1;
+          document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+        }
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(tab));
+        tab.addEventListener('keydown', (event) => {
+          const keys = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+          };
+          if (!Object.hasOwn(keys, event.key)) return;
+          event.preventDefault();
+          const next = tabs[keys[event.key]];
+          activate(next);
+          next.focus();
+        });
+      });
+      const button = document.getElementById('copy');
+      const message = button.querySelector('[role="status"]');
+      let clear;
+      button.addEventListener('click', async () => {
+        const command = document.getElementById('command');
+        try {
+          await navigator.clipboard.writeText(command.textContent.trim());
+          message.textContent = 'Copied';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(command);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          message.textContent = 'Select Copy to finish';
+        }
+        clearTimeout(clear);
+        clear = setTimeout(() => {
+          message.textContent = '';
+        }, 2500);
+      });
+    </script>
+  </body>
+</html>
