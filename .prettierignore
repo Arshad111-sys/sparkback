@@ -1,0 +1,14 @@
+dist/
+node_modules/
+coverage/
+backups/
+package-lock.json
+npm-shrinkwrap.json
+sparkback.config.json
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*service_account*.json
+credentials.json
+key.json
+.firebase/
