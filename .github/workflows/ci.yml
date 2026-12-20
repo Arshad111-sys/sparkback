@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: npm-shrinkwrap.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: node dist/cli.js --version
+      - run: npm pack --dry-run
+      - uses: actions/setup-java@v6
+        if: matrix.node == 24
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test the compiled CLI against the Firestore emulator
+        if: matrix.node == 24
+        run: npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-sparkback "npm run test:emulator"
